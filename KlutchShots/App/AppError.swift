@@ -1,0 +1,71 @@
+//
+//  AppError.swift
+//  KlutchShots
+//
+//  Created by Efrén Pérez Bernabe on 31/08/25.
+//
+
+import Foundation
+
+/// Type error container. HTTP, decoding and persistence failures
+enum AppError: Error, LocalizedError, Equatable {
+    case network(URLError)
+    case timeout
+    case http(Int)
+    case unauthorized
+    case forbidden
+
+    case decoding(DecodingError)
+    case invalidResponse(String)
+
+    case offline
+    case persistence(String)
+    case other(String)
+
+    var errorDescription: String? {
+        switch self {
+        case .network(let error):
+            return error.localizedDescription
+        case .timeout:
+            return "Request timed out."
+        case .http(let code):
+            return "HTTP \(code)"
+        case .unauthorized:
+            return "Unauthorized"
+        case .forbidden:
+            return "Forbidden"
+        case .decoding:
+            return "Failed to decode response"
+        case .invalidResponse(let error):
+            return error
+        case .offline:
+            return "No internet connection"
+        case .persistence(let error):
+            return error
+        case .other(let error):
+            return error
+        }
+    }
+
+    static func == (lhs: AppError, rhs: AppError) -> Bool {
+        switch (lhs, rhs) {
+        case (.timeout, .timeout), (.unauthorized, .unauthorized),
+            (.forbidden, .forbidden), (.offline, .offline),
+            (.decoding, .decoding):
+            return true
+        case (.http(let code1), .http(let code2)):
+            return code1 == code2
+        case (.invalidResponse(let error1), .invalidResponse(let error2)):
+            return error1 == error2
+        case (.persistence(let error1), .persistence(let error2)):
+            return error1 == error2
+        case (.other(let error1), .other(let error2)):
+            return error1 == error2
+        case (.network(let error1), .network(let error2)):
+            return error1.code == error2.code
+        default:
+            return false
+        }
+    }
+}
+
